@@ -1,0 +1,91 @@
+---
+grafana_use_provisioning: true
+grafana_provisioning_synced: false
+
+grafana_instance: "{{ ansible_fqdn | default(ansible_host) | default(inventory_hostname) }}"
+
+grafana_logs_dir: "/var/log/grafana"
+grafana_data_dir: "/var/lib/grafana"
+
+grafana_address: "{{ ipgrafana }}"
+grafana_port: 3000
+grafana_cap_net_bind_service: false
+
+grafana_url: "http://grafana.alexv2024.online:{{ grafana_port }}"
+grafana_api_url: "{{ grafana_url }}"
+
+grafana_security:
+  admin_user: admin
+  admin_password: "{{ pass }}"
+
+grafana_remote_cache: {}
+
+grafana_welcome_email_on_sign_up: false
+grafana_users:
+  allow_sign_up: false
+  auto_assign_org_role: Viewer
+  default_theme: dark
+  
+grafana_auth: {}
+grafana_ldap: {}
+grafana_session: {}
+grafana_analytics: {}
+grafana_alerting:
+  execute_alerts: true
+
+grafana_metrics: {}
+grafana_tracing: {}
+grafana_snapshots: {}
+grafana_image_storage: {}
+
+# Dashboards from https://grafana.com/dashboards
+grafana_dashboards: {}
+  # - dashboard_id: "1860"
+  #   revision_id: "1"
+  #   datasource: "Prometheus"
+  
+grafana_dashboards_dir: "dashboards"
+
+grafana_alert_notifications: []
+
+grafana_datasources:
+  - name: "Prometheus"
+    type: "prometheus"
+    access: "proxy"
+    url: "http://monitoring.alexv2024.online:9090"
+    basicAuth: true
+    basicAuthUser: ""
+    basicAuthPassword: ""
+    isDefault: true
+    jsonData:
+      tlsAuth: false
+      tlsAuthWithCACert: false
+      tlsSkipVerify: true
+  - name: "Loki"
+    type: "loki"
+    access: "proxy"
+    url: "http://monitoring.alexv2024.online:3100"
+    basicAuth: true
+    basicAuthUser: ""
+    basicAuthPassword: ""
+    isDefault: true
+    jsonData:
+      tlsAuth: false
+      tlsAuthWithCACert: false
+      tlsSkipVerify: true
+
+grafana_api_keys: []
+
+grafana_api_keys_dir: "{{ lookup('env', 'HOME') }}/grafana/keys"
+
+grafana_environment: {}
+
+grafana_panels: {}
+
+grafana_dependencies:
+  - apt-transport-https
+  - adduser
+  - software-properties-common
+  - wget
+  - libfontconfig1
+  - musl

@@ -1,0 +1,25 @@
+---
+- import_tasks: preflight.yml
+
+- import_tasks: install.yml
+  become: true
+  when:
+    ( not __node_exporter_is_installed.stat.exists ) or
+    ( node_exporter_binary_local_dir | length > 0 )
+
+- import_tasks: selinux.yml
+  become: true
+  when: ansible_selinux.status == "enabled"
+
+- import_tasks: configure.yml
+  become: true
+
+- name: Ensure Node Exporter is enabled on boot
+  become: true
+  systemd:
+    daemon_reload: true
+    name: node_exporter
+    enabled: true
+    state: started
+  when:
+    - not ansible_check_mode

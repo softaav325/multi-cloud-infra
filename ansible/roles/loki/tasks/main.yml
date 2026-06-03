@@ -1,0 +1,21 @@
+---
+- name: Load loki vars
+  include_vars: loki.yml
+  tags:
+    - loki
+  
+- name: Load promtail vars
+  include_vars: promtail.yml
+  tags:
+    - promtail
+
+- name: Pre-flight tasks
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Installation tasks
+  ansible.builtin.import_tasks: install.yml
+  become: true
+
+- name: Configuration tasks
+  ansible.builtin.import_tasks: configure.yml
+  become: true

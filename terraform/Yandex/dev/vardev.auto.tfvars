@@ -1,0 +1,5 @@
+region   = "ru-central1-a"
+cloud    = "b1g3r1df58jn3i647ut5"
+folder   = "b1gdcstnilk6pvdcje57"
+my_dns   = "alexv2024.online."
+image_id = "fd874d4jo8jbroqs6d7i"

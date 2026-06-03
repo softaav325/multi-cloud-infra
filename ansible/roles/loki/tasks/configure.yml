@@ -1,0 +1,51 @@
+---
+- name: Configure and start loki
+  block:
+    - name: Configure loki
+      ansible.builtin.template:
+        src: "loki.yml.j2"
+        dest: "{{ loki_config_dir }}/loki.yml"
+        force: true
+        owner: root
+        group: "{{ loki_user }}"
+        mode: "0640"
+        backup: true
+      notify:
+        - Reload loki
+
+    - name: restart loki
+      become: true
+      service:
+        name: loki
+        state: restarted
+        enabled: true
+  when: ('loki' in loki_bins)
+
+- name: Configure and start promtail
+  block:
+    - name: Create loki configuration directories
+      ansible.builtin.file:
+        path: "{{ loki_config_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0770"
+
+    - name: Configure promtail
+      ansible.builtin.template:
+        src: "promtail.yml.j2"
+        dest: "{{ loki_config_dir }}/promtail.yml"
+        force: true
+        owner: root
+        group: root
+        mode: "0640"
+      notify:
+        - Reload promtail
+
+    - name: restart promtail
+      become: true
+      service:
+        name: promtail
+        state: restarted
+        enabled: true
+  when: ('promtail' in loki_bins)

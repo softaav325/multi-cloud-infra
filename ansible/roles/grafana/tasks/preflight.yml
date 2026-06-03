@@ -1,0 +1,14 @@
+---
+- name: Fail when grafana admin user isn't set
+  fail:
+    msg: "Please specify grafana admin user ! (grafana_security.admin_user)"
+  when:
+    - grafana_security.admin_user == '' or
+      grafana_security.admin_user is not defined
+
+- name: Fail when grafana admin password isn't set
+  fail:
+    msg: "Please specify grafana admin password ! (grafana_security.admin_password)"
+  when:
+    - grafana_security.admin_password == '' or
+      grafana_security.admin_password is not defined

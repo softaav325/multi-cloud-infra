@@ -1,0 +1,32 @@
+---
+- name: Gather variables 
+  include_vars: "ipgrafana.yml"
+  
+- name: Pre-flight tasks
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Installation tasks
+  ansible.builtin.import_tasks: install.yml
+  become: true
+  
+- name: Configuration tasks
+  ansible.builtin.import_tasks: configure.yml
+  become: true
+
+- name: Wait for grafana to start (http/s)
+  wait_for:
+    host: "grafana.alexv2024.online"
+    port: "{{ grafana_port }}"
+  when: grafana_server.protocol is undefined or grafana_server.protocol in ['http', 'https']
+
+- name: Installation datasources
+  ansible.builtin.import_tasks: datasources.yml
+  when: grafana_datasources != []
+
+- name: Copy grafana dashboards
+  copy:
+    src: ./files/
+    dest: "{{ grafana_data_dir }}/dashboards/"
+
+- name: Installation dashboards
+  ansible.builtin.import_tasks: dashboards.yml

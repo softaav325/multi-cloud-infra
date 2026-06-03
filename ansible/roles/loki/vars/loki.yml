@@ -1,0 +1,5 @@
+---
+# loki bins to install
+loki_bins:
+  - loki
+  # logcli
